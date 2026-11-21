@@ -116,9 +116,11 @@
     const full = b.full ? `assets/folio/${b.full}` : b.vector ? `assets/folio/${b.img}.svg` : `assets/folio/${b.img}-l.jpg`;
     const zoom = b.full || b.vector ? ' data-zoom="vector"' : "";
     const zones = b.zones
-      ? `<svg class="pg-zones" viewBox="0 0 ${b.zoneBox.join(" ")}" preserveAspectRatio="none" aria-hidden="true">${b.zones
-          .map(([x, y, w, h], i) => `<rect data-i="${i}" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`)
-          .join("")}</svg>`
+      ? `<svg class="pg-zones" viewBox="0 0 ${b.zoneBox.join(" ")}" preserveAspectRatio="none" aria-hidden="true">
+          <defs><filter id="${b.img}-glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="16"/></filter></defs>
+          ${b.zones
+            .map(([x, y, w, h], i) => `<rect data-i="${i}" x="${x}" y="${y}" width="${w}" height="${h}" rx="18" filter="url(#${b.img}-glow)"/>`)
+            .join("")}</svg>`
       : "";
     const mark = (b.mark ? `<span class="pg-mark" aria-hidden="true">${b.mark}</span>` : "") + zones;
     const markAttr = b.mark ? ` data-mark="${b.mark}"` : "";
