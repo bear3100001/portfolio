@@ -265,6 +265,13 @@
     // A hand-lettered note for each room, written onto the drawing with a leader line,
     // in the manner of an annotated section: a dot in the room, a loose curve out to the name.
     const NS = "http://www.w3.org/2000/svg";
+    // A slight roughening so the lettering reads as pen on paper rather than a clean font
+    const defs = document.createElementNS(NS, "defs");
+    defs.innerHTML = `<filter id="pg-ink" x="-5%" y="-30%" width="110%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>`;
+    svg.prepend(defs);
     const notes = rects.map((r, i) => {
       const x = +r.getAttribute("x"), y = +r.getAttribute("y"), w = +r.getAttribute("width"), h = +r.getAttribute("height");
       const cx = x + w / 2, cy = y + h / 2;
@@ -274,9 +281,19 @@
       const name = items[i] ? items[i].textContent.trim() : "";
       const g = document.createElementNS(NS, "g");
       g.setAttribute("class", "pg-note");
-      g.innerHTML = `<circle cx="${cx}" cy="${cy}" r="7"/>
-        <path pathLength="1" d="M${cx} ${cy} C ${cx + 18} ${cy - 120}, ${lx - 18} ${ly + 110}, ${lx} ${ly + 20}"/>
-        <text x="${lx}" y="${ly}" text-anchor="middle"><tspan class="pg-note-n">${i + 1}</tspan> ${name}</text>`;
+      // Leader runs from the name down into the room and ends in a loose, hand-drawn arrowhead
+      const tip = [cx, cy];
+      const c2 = [cx + 18, cy - 120]; // last control point sets the direction of arrival
+      const len = Math.hypot(tip[0] - c2[0], tip[1] - c2[1]);
+      const ux = (tip[0] - c2[0]) / len, uy = (tip[1] - c2[1]) / len;
+      const wing = (deg, l) => {
+        const a = (deg * Math.PI) / 180;
+        const bx = -(ux * Math.cos(a) - uy * Math.sin(a)), by = -(ux * Math.sin(a) + uy * Math.cos(a));
+        return `M${tip[0]} ${tip[1]} l ${(bx * l).toFixed(1)} ${(by * l).toFixed(1)}`;
+      };
+      g.innerHTML = `<path class="pg-note-lead" pathLength="1" d="M${lx} ${ly + 22} C ${lx - 18} ${ly + 110}, ${c2[0]} ${c2[1]}, ${tip[0]} ${tip[1]}"/>
+        <path class="pg-note-head" d="${wing(28, 46)} ${wing(-24, 40)}"/>
+        <text x="${lx}" y="${ly}" text-anchor="middle" filter="url(#pg-ink)"><tspan class="pg-note-n">${i + 1}</tspan> ${name}</text>`;
       svg.append(g);
       return g;
     });
