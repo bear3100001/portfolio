@@ -922,3 +922,18 @@ html[data-dir="prev"]::view-transition-old(root) { animation-name: leave-x; }
   }
   @starting-style { .card:popover-open { translate: 0 16px; } }
 }
+
+/* Light watermark on client renders (set with `mark:` in projects.js) */
+.pg-fig:has(.pg-mark) { position: relative; }
+.pg-mark {
+  position: absolute;
+  right: 0.9em;
+  top: 0.7em;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: rgb(255 255 255 / 0.6);
+  text-shadow: 0 0 6px rgb(0 0 0 / 0.25);
+  pointer-events: none;
+  user-select: none;
+}
+.lightbox-mark { position: fixed; right: 1.4em; bottom: 1.1em; z-index: 1; }

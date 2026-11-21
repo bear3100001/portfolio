@@ -71,9 +71,9 @@ window.PROJECTS = [
         subtitle: "Stadium Project · RIBA Stage 2–4",
         pages: [
           {
-            rows: [{ cells: [[{ img: "pop-lounge", alt: "Stadium Project Royal Lounge, evening and daytime renders", hero: true }]] }],
+            rows: [{ cells: [[{ img: "pop-lounge", mark: "© Populous", alt: "Stadium Project Royal Lounge, evening and daytime renders", hero: true }]] }],
             caption: "Stadium Project: Royal Lounge",
-            date: "September – Present",
+            date: "Sept 2025 – Present",
           },
           {
             rows: [
@@ -82,7 +82,7 @@ window.PROJECTS = [
                 align: "stretch",
                 spread: true,
                 cells: [
-                  [{ img: "pop-changing-room", alt: "Stadium Project Players' Changing Room render" }],
+                  [{ img: "pop-changing-room", mark: "© Populous", alt: "Stadium Project Players' Changing Room render" }],
                   [
                     {
                       row: "1.5fr 1fr",
@@ -97,7 +97,7 @@ window.PROJECTS = [
               },
             ],
             caption: "Stadium Project: Players' Changing Room",
-            date: "September – Present",
+            date: "Sept 2025 – Present",
           },
         ],
       },
@@ -111,14 +111,14 @@ window.PROJECTS = [
                 cols: "minmax(0, 34em) 1fr",
                 cells: [[
                   { meta: ["Year 3 Architecture BSc", "UG03 / Daniel Dream & Ifigenia Liangi", "Building Project (Rhino 3D / Adobe Suite / Blender)"] },
-                  { date: "Sep 2024 – Dec 2024" },
+                  { date: "Jan 2025 – Jun 2025" },
                   { body: ["The project centres around the strained and complex relationship between immigrant workers and the French state, focusing on those whose contributions remain undocumented yet essential to the ongoing construction of Paris."] },
                 ], []],
               },
               { cells: [[{ img: "mv-interior", alt: "Maison Vestige interior render", hero: true }]] },
             ],
             caption: "Third Year Building Project",
-            date: "Jan 2025 – Ongoing",
+            date: "Jan 2025 – Jun 2025",
           },
           {
             rows: [
@@ -141,7 +141,7 @@ window.PROJECTS = [
                 ],
               },
             ],
-            date: "Jan 2025 – Ongoing",
+            date: "Jan 2025 – Jun 2025",
           },
           {
             rows: [
@@ -162,12 +162,12 @@ window.PROJECTS = [
                 ],
               },
             ],
-            date: "Jan 2025 – Ongoing",
+            date: "Jan 2025 – Jun 2025",
           },
           {
             rows: [{ cells: [[{ img: "mv-entrance", alt: "Entrance to the building at night", hero: true }]] }],
             caption: "Entrance to the building at night",
-            date: "Jan 2025 – Ongoing",
+            date: "Jan 2025 – Jun 2025",
           },
         ],
       },
@@ -191,7 +191,7 @@ window.PROJECTS = [
                 ],
               },
             ],
-            date: "September – December 2024",
+            date: "Sep 2024 – Dec 2024",
           },
         ],
       },

@@ -115,12 +115,14 @@
     const cls = `pg-fig${mods}`;
     const full = b.full ? `assets/folio/${b.full}` : b.vector ? `assets/folio/${b.img}.svg` : `assets/folio/${b.img}-l.jpg`;
     const zoom = b.full || b.vector ? ' data-zoom="vector"' : "";
+    const mark = b.mark ? `<span class="pg-mark" aria-hidden="true">${b.mark}</span>` : "";
+    const markAttr = b.mark ? ` data-mark="${b.mark}"` : "";
     if (b.vector)
       return `<figure class="${cls}"><img src="assets/folio/${b.img}.svg" loading="lazy" decoding="async" alt="${b.alt}" data-full="${full}"${zoom}></figure>`;
     return `<figure class="${cls}"><picture>
       <source media="(min-width: 901px)" srcset="assets/folio/${b.img}-l.jpg">
-      <img src="assets/folio/${b.img}-s.jpg" loading="lazy" decoding="async" alt="${b.alt}" data-full="${full}"${zoom}>
-    </picture></figure>`;
+      <img src="assets/folio/${b.img}-s.jpg" loading="lazy" decoding="async" alt="${b.alt}" data-full="${full}"${zoom}${markAttr}>
+    </picture>${mark}</figure>`;
   };
 
   function folioBlock(b) {
@@ -262,7 +264,7 @@
   /* ── Lightbox: one page full-screen; click to zoom into detail ── */
   const lightbox = document.createElement("dialog");
   lightbox.className = "lightbox";
-  lightbox.innerHTML = `<img alt=""><button type="button" class="lightbox-close" aria-label="Close">×</button>`;
+  lightbox.innerHTML = `<img alt=""><span class="pg-mark lightbox-mark" aria-hidden="true"></span><button type="button" class="lightbox-close" aria-label="Close">×</button>`;
   body.append(lightbox);
   const lbImg = lightbox.querySelector("img");
   lightbox.addEventListener("click", (e) => {
@@ -275,6 +277,7 @@
     if (!img) return;
     lbImg.src = img.dataset.full;
     lbImg.alt = img.alt;
+    lightbox.querySelector(".lightbox-mark").textContent = img.dataset.mark || "";
     lightbox.classList.toggle("is-vector", img.dataset.zoom === "vector");
     lightbox.showModal();
   });
