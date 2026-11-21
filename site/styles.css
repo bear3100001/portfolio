@@ -1030,11 +1030,11 @@ html[data-dir="prev"]::view-transition-old(root) { animation-name: leave-x; }
 .pg-note-head { opacity: 0; transition: opacity 0.2s ease 0.4s; }
 .pg-note text {
   font-family: "La Belle Aurore", "Bradley Hand", cursive;
-  font-size: 66px;
+  font-size: var(--note-size, 52px);
   fill: var(--ink-soft);
   paint-order: stroke;
   stroke: var(--paper);
-  stroke-width: 12px;
+  stroke-width: var(--note-halo, 12px);
   stroke-linejoin: round;
 }
 .pg-note .pg-note-n { fill: var(--ink-faint); }

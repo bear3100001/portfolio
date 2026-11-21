@@ -297,6 +297,15 @@
       svg.append(g);
       return g;
     });
+    // Keep the lettering the same on-screen size as the legend, however wide the drawing is shown
+    const legendPx = parseFloat(getComputedStyle(items[0] || svg).fontSize) || 15;
+    const fit = () => {
+      const scale = svg.clientWidth / W || 1;
+      svg.style.setProperty("--note-size", `${(legendPx * 1.05) / scale}px`);
+      svg.style.setProperty("--note-halo", `${5 / scale}px`);
+    };
+    new ResizeObserver(fit).observe(svg);
+    fit();
     const light = (i) => {
       notes.forEach((n, k) => n.classList.toggle("is-hot", k === i));
       items.forEach((li, k) => li.classList.toggle("is-hot", k === i));
