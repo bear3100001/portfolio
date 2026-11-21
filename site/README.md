@@ -5,9 +5,9 @@ A single-page portfolio built from the Framer homepage. The hero sentence is the
 | Drawing | Opens |
 |---|---|
 | Girl (after "Hi,") | Profile card → "Full CV" opens the About view (`/#/about`) |
-| Guinea pig | 01 Schedule Assistant |
-| Cat | 02 Consultant Door Sync |
-| Faces | 03 Selected Works (scrolling portfolio pages) |
+| Faces (after "I'm Khushi Arora") | 01 Selected Works (scrolling portfolio pages) |
+| Guinea pig (after "an") | 02 Schedule Assistant |
+| Cat (after "designer") | 03 Consultant Door Sync |
 | Hands | 04 (draft) |
 
 The mouse logo and "← Hi, back to start" return to the hero. In a project, ← / → switch projects and Esc goes back.

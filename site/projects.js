@@ -41,51 +41,6 @@ window.PROFILE = {
 */
 window.PROJECTS = [
   {
-    id: "schedule-assistant",
-    title: "Schedule Assistant",
-    meta: "ChatGPT Skill · Live · v1.0",
-    summary:
-      "An AI skill that turns a Finish Requirements workbook into a coded interior finishes schedule, matching every row against the live Product Index on SharePoint.",
-    problem:
-      "Finishes schedules are built by manually cross-referencing every requested finish against supplier data sheets. On a stadium-scale project this is slow and repetitive, and one wrong code carries through the whole package.",
-    created:
-      "A ChatGPT skill backed by a two-stage Python engine. The model is used only for judgement, and every decision is validated by the script before anything is written.",
-    steps: [
-      ["Fetch", "Downloads the latest Product Index from SharePoint, read-only."],
-      ["Inspect", "Validates the requirements template and shortlists candidates per row."],
-      ["Decide", "The model rules MATCH, NO MATCH or INPUT ERROR using fixed filter and ranking rules."],
-      ["Build", "Checks those decisions and writes a coded schedule with alternatives."],
-    ],
-    note: "Available in two versions: one for ChatGPT on the web, and one that runs inside ChatGPT for Excel, building the schedule directly in your workbook.",
-    tools: ["ChatGPT Skills", "Python", "openpyxl", "SharePoint", "Excel"],
-    outcome:
-      "Live across ChatGPT, Codex, the API and Atlas. Covers five finish categories (FL, LIN, PLS, PT, TRM) and runs end to end on demo data from a stadium project.",
-    link: "https://github.com/bear3100001/chatgpt-plugins/tree/main/schedule-assistant",
-    linkLabel: "Download skill",
-  },
-  {
-    id: "consultant-door-sync",
-    title: "Consultant Door Sync",
-    meta: "ChatGPT Skill · Beta · v0.1",
-    summary:
-      "An AI skill that overlays a consultant's door plan on the Revit door plan, matches each marker to the right door, and writes the data into an Ideate BIMLink export ready to import back into Revit.",
-    problem:
-      "On a stadium, the security consultant marks door requirements on their own drawings. Every marker then has to be read, matched to a door and typed into Revit parameters by hand.",
-    created:
-      "A ChatGPT skill with a computer-vision pipeline that reads both drawings, aligns them and maps the consultant's legend onto door parameters.",
-    steps: [
-      ["Overlay", "Lines the consultant's plan up with the Revit plan."],
-      ["Match", "Links each consultant symbol to the nearest door."],
-      ["Legend", "Translates each symbol into door data."],
-      ["Output", "Fills in the BIMLink export, ready to import into Revit, with unclear doors highlighted."],
-    ],
-    tools: ["ChatGPT Skills", "Python", "Ideate BIMLink", "Revit"],
-    outcome:
-      "The export keeps its IDs, headers and structure, so it imports straight back into Revit. Nothing is inferred: conflicts are flagged, never guessed. It works for fire, access and acoustic consultants too.",
-    link: "https://github.com/bear3100001/chatgpt-plugins/tree/main/consultant-door-sync",
-    linkLabel: "Download skill",
-  },
-  {
     /*
       A folio project: portfolio pages rebuilt as native layouts.
       A page is a list of rows. Each row has `cols` (a CSS grid template, desktop only),
@@ -241,6 +196,51 @@ window.PROJECTS = [
         ],
       },
     ],
+  },
+  {
+    id: "schedule-assistant",
+    title: "Schedule Assistant",
+    meta: "ChatGPT Skill · Live · v1.0",
+    summary:
+      "An AI skill that turns a Finish Requirements workbook into a coded interior finishes schedule, matching every row against the live Product Index on SharePoint.",
+    problem:
+      "Finishes schedules are built by manually cross-referencing every requested finish against supplier data sheets. On a stadium-scale project this is slow and repetitive, and one wrong code carries through the whole package.",
+    created:
+      "A ChatGPT skill backed by a two-stage Python engine. The model is used only for judgement, and every decision is validated by the script before anything is written.",
+    steps: [
+      ["Fetch", "Downloads the latest Product Index from SharePoint, read-only."],
+      ["Inspect", "Validates the requirements template and shortlists candidates per row."],
+      ["Decide", "The model rules MATCH, NO MATCH or INPUT ERROR using fixed filter and ranking rules."],
+      ["Build", "Checks those decisions and writes a coded schedule with alternatives."],
+    ],
+    note: "Available in two versions: one for ChatGPT on the web, and one that runs inside ChatGPT for Excel, building the schedule directly in your workbook.",
+    tools: ["ChatGPT Skills", "Python", "openpyxl", "SharePoint", "Excel"],
+    outcome:
+      "Live across ChatGPT, Codex, the API and Atlas. Covers five finish categories (FL, LIN, PLS, PT, TRM) and runs end to end on demo data from a stadium project.",
+    link: "https://github.com/bear3100001/chatgpt-plugins/tree/main/schedule-assistant",
+    linkLabel: "Download skill",
+  },
+  {
+    id: "consultant-door-sync",
+    title: "Consultant Door Sync",
+    meta: "ChatGPT Skill · Beta · v0.1",
+    summary:
+      "An AI skill that overlays a consultant's door plan on the Revit door plan, matches each marker to the right door, and writes the data into an Ideate BIMLink export ready to import back into Revit.",
+    problem:
+      "On a stadium, the security consultant marks door requirements on their own drawings. Every marker then has to be read, matched to a door and typed into Revit parameters by hand.",
+    created:
+      "A ChatGPT skill with a computer-vision pipeline that reads both drawings, aligns them and maps the consultant's legend onto door parameters.",
+    steps: [
+      ["Overlay", "Lines the consultant's plan up with the Revit plan."],
+      ["Match", "Links each consultant symbol to the nearest door."],
+      ["Legend", "Translates each symbol into door data."],
+      ["Output", "Fills in the BIMLink export, ready to import into Revit, with unclear doors highlighted."],
+    ],
+    tools: ["ChatGPT Skills", "Python", "Ideate BIMLink", "Revit"],
+    outcome:
+      "The export keeps its IDs, headers and structure, so it imports straight back into Revit. Nothing is inferred: conflicts are flagged, never guessed. It works for fire, access and acoustic consultants too.",
+    link: "https://github.com/bear3100001/chatgpt-plugins/tree/main/consultant-door-sync",
+    linkLabel: "Download skill",
   },
   {
     id: "project-04",
