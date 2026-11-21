@@ -232,8 +232,21 @@
       e.preventDefault();
       goTo(keys[e.key]);
     });
+    // Once the render is scrolled past (covered by the next page or off screen), glide back to the middle
+    const sheet = fig.closest(".sheet");
+    const onPast = () => {
+      const r = fig.getBoundingClientRect();
+      const v = view.getBoundingClientRect();
+      const covered = (parseFloat(sheet?.style.getPropertyValue("--cover")) || 0) > 0.5;
+      const away = r.bottom < v.top || r.top > v.bottom;
+      if ((covered || away) && !start && target !== 50) {
+        touched = false;
+        goTo(50);
+      }
+    };
+    view.addEventListener("scroll", onPast, { passive: true });
     paint();
-    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+    return () => { io.disconnect(); view.removeEventListener("scroll", onPast); cancelAnimationFrame(raf); };
   }
 
   function folioBlock(b) {
