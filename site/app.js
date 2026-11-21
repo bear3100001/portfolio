@@ -116,11 +116,9 @@
     const full = b.full ? `assets/folio/${b.full}` : b.vector ? `assets/folio/${b.img}.svg` : `assets/folio/${b.img}-l.jpg`;
     const zoom = b.full || b.vector ? ' data-zoom="vector"' : "";
     const zones = b.zones
-      ? `<svg class="pg-zones" viewBox="0 0 ${b.zoneBox.join(" ")}" preserveAspectRatio="none" aria-hidden="true">
-          <defs><filter id="${b.img}-glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="16"/></filter></defs>
-          ${b.zones
-            .map(([x, y, w, h], i) => `<rect data-i="${i}" x="${x}" y="${y}" width="${w}" height="${h}" rx="18" filter="url(#${b.img}-glow)"/>`)
-            .join("")}</svg>`
+      ? `<svg class="pg-zones" viewBox="0 0 ${b.zoneBox.join(" ")}" aria-hidden="true">${b.zones
+          .map(([x, y, w, h], i) => `<rect data-i="${i}" x="${x}" y="${y}" width="${w}" height="${h}"/>`)
+          .join("")}</svg>`
       : "";
     const mark = (b.mark ? `<span class="pg-mark" aria-hidden="true">${b.mark}</span>` : "") + zones;
     const markAttr = b.mark ? ` data-mark="${b.mark}"` : "";
@@ -263,10 +261,28 @@
     const items = [...(box?.querySelectorAll(".pg-legend li") || [])];
     const rects = [...svg.querySelectorAll("rect")];
     const fig = svg.closest("figure");
+    const [W] = svg.viewBox.baseVal ? [svg.viewBox.baseVal.width] : [2000];
+    // A hand-lettered note for each room, written onto the drawing with a leader line,
+    // in the manner of an annotated section: a dot in the room, a loose curve out to the name.
+    const NS = "http://www.w3.org/2000/svg";
+    const notes = rects.map((r, i) => {
+      const x = +r.getAttribute("x"), y = +r.getAttribute("y"), w = +r.getAttribute("width"), h = +r.getAttribute("height");
+      const cx = x + w / 2, cy = y + h / 2;
+      // Names sit in the open sky above the building; the leader drops to a dot in the room
+      const lx = Math.min(Math.max(cx, W * 0.24), W * 0.76);
+      const ly = 320;
+      const name = items[i] ? items[i].textContent.trim() : "";
+      const g = document.createElementNS(NS, "g");
+      g.setAttribute("class", "pg-note");
+      g.innerHTML = `<circle cx="${cx}" cy="${cy}" r="7"/>
+        <path pathLength="1" d="M${cx} ${cy} C ${cx + 18} ${cy - 120}, ${lx - 18} ${ly + 110}, ${lx} ${ly + 20}"/>
+        <text x="${lx}" y="${ly}" text-anchor="middle"><tspan class="pg-note-n">${i + 1}</tspan> ${name}</text>`;
+      svg.append(g);
+      return g;
+    });
     const light = (i) => {
-      rects.forEach((r, k) => r.classList.toggle("is-hot", k === i));
+      notes.forEach((n, k) => n.classList.toggle("is-hot", k === i));
       items.forEach((li, k) => li.classList.toggle("is-hot", k === i));
-      fig.classList.toggle("has-hot", i !== null);
     };
     rects.forEach((r, i) => {
       r.addEventListener("pointerenter", () => light(i));

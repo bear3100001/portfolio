@@ -1011,16 +1011,37 @@ html[data-dir="prev"]::view-transition-old(root) { animation-name: leave-x; }
 .cmp-line { transition: opacity 0.3s ease; }
 
 /* Section key hover (projects.js: `zones:` on an image, next to a `legend:`).
-   A room glows faint cobalt from within; its legend line turns cobalt with a burnt-orange number. */
-.pg-fig:has(.pg-zones) { position: relative; --cobalt: #2347c5; --burnt: #c2571f; }
+   Hovering a room writes its name onto the drawing with a hand-drawn leader line;
+   the legend line turns cobalt with a burnt-orange number. */
 .pg-legend { --cobalt: #2347c5; --burnt: #c2571f; }
-.pg-zones { position: absolute; inset: 0; width: 100%; height: 100%; cursor: zoom-in; mix-blend-mode: multiply; }
-.pg-zones rect {
-  fill: var(--cobalt);
-  opacity: 0;
-  transition: opacity 0.45s ease;
+.pg-fig:has(.pg-zones) { position: relative; }
+.pg-zones { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; cursor: zoom-in; }
+.pg-zones rect { fill: transparent; }
+.pg-note { pointer-events: none; opacity: 0; transition: opacity 0.25s ease; }
+.pg-note circle { fill: var(--ink); }
+.pg-note path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.45s var(--ease);
 }
-.pg-zones rect.is-hot { opacity: 0.32; }
+.pg-note text {
+  font-family: "Caveat", "Bradley Hand", cursive;
+  font-size: 58px;
+  font-weight: 500;
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 14px;
+  stroke-linejoin: round;
+}
+.pg-note .pg-note-n { fill: var(--ink-soft); }
+.pg-note.is-hot { opacity: 1; }
+.pg-note.is-hot path { stroke-dashoffset: 0; }
 .pg-legend li.is-linked { cursor: default; transition: color 0.3s ease; }
 .pg-legend li.is-linked::before { transition: color 0.3s ease; }
 .pg-legend li.is-hot { color: var(--cobalt); }
