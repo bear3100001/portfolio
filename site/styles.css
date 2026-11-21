@@ -937,3 +937,75 @@ html[data-dir="prev"]::view-transition-old(root) { animation-name: leave-x; }
   user-select: none;
 }
 .lightbox-mark { position: fixed; right: 1.4em; bottom: 1.1em; z-index: 1; }
+
+/* Day / night comparison (projects.js: `compare:`) */
+.cmp { position: relative; overflow: hidden; touch-action: pan-y; user-select: none; --edge: 28px; }
+.cmp img { cursor: default; }
+.cmp-night {
+  position: absolute;
+  inset: 0;
+  /* Soft edge: night fades into day across a short band around the divider */
+  -webkit-mask-image: linear-gradient(to right, #000 calc(var(--pos) - var(--edge)), transparent calc(var(--pos) + var(--edge)));
+          mask-image: linear-gradient(to right, #000 calc(var(--pos) - var(--edge)), transparent calc(var(--pos) + var(--edge)));
+}
+.cmp-night picture, .cmp-night img { height: 100%; }
+.cmp-strip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  /* Keep the handle fully inside the image at either end */
+  left: clamp(34px, var(--pos), calc(100% - 34px));
+  width: 48px;
+  translate: -50% 0;
+  cursor: ew-resize;
+  touch-action: none;
+  z-index: 2;
+}
+.cmp-line {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgb(255 255 255 / 0.55);
+  box-shadow: 0 0 12px rgb(255 255 255 / 0.35);
+}
+/* The handle: a small day / night toggle that sits on the line */
+.cmp-handle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.22);
+  border: 1px solid rgb(255 255 255 / 0.5);
+  -webkit-backdrop-filter: blur(10px);
+          backdrop-filter: blur(10px);
+  box-shadow: 0 4px 18px rgb(0 0 0 / 0.18);
+  transition: scale 0.25s ease, background 0.25s ease;
+}
+.cmp-strip:hover .cmp-handle, .cmp.is-dragging .cmp-handle { scale: 1.08; background: rgb(255 255 255 / 0.3); }
+.cmp-handle:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.cmp-opt {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  cursor: pointer;
+  color: #fff;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+.cmp-opt svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.cmp-opt--night svg { fill: currentColor; stroke: none; }
+.cmp-opt:hover { background: rgb(255 255 255 / 0.22); }
+.cmp.is-night .cmp-opt--night, .cmp.is-day .cmp-opt--day { background: #fff; color: #1d1d1b; }
+.cmp .pg-mark { z-index: 1; }
+.cmp-night { transition: opacity 0.3s ease; }
+.cmp.is-all-day .cmp-night { opacity: 0; }
+.cmp.is-all-night .cmp-night { -webkit-mask-image: none; mask-image: none; }
+.cmp.is-all-day .cmp-line, .cmp.is-all-night .cmp-line { opacity: 0; }
+.cmp-line { transition: opacity 0.3s ease; }

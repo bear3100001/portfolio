@@ -71,7 +71,7 @@ window.PROJECTS = [
         subtitle: "Stadium Project · RIBA Stage 2–4",
         pages: [
           {
-            rows: [{ cells: [[{ img: "pop-lounge", mark: "© Populous", alt: "Stadium Project Royal Lounge, evening and daytime renders", hero: true }]] }],
+            rows: [{ cells: [[{ compare: { night: "pop-lounge-night", day: "pop-lounge-day" }, mark: "© Populous", alt: "Stadium Project Royal Lounge", hero: true }]] }],
             caption: "Stadium Project: Royal Lounge",
             date: "Sept 2025 – Present",
           },

@@ -125,7 +125,119 @@
     </picture>${mark}</figure>`;
   };
 
+  /* Day / night comparison: the night render sits over the day one and is revealed
+     up to the divider through a soft-edged mask. */
+  const compareFig = (b) => {
+    const pic = (name, alt) => `<picture>
+      <source media="(min-width: 901px)" srcset="assets/folio/${name}-l.jpg">
+      <img src="assets/folio/${name}-s.jpg" decoding="async" alt="${alt}" draggable="false">
+    </picture>`;
+    const mark = b.mark ? `<span class="pg-mark" aria-hidden="true">${b.mark}</span>` : "";
+    const moon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>`;
+    const sun = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>`;
+    return `<figure class="pg-fig pg-fig--hero cmp" style="--pos:50%">
+      ${pic(b.compare.day, `${b.alt}, daytime render`)}
+      <div class="cmp-night">${pic(b.compare.night, `${b.alt}, evening render`)}</div>
+      <div class="cmp-strip">
+        <span class="cmp-line"></span>
+        <span class="cmp-handle" role="slider" tabindex="0" aria-label="Evening and daytime renders: drag to compare"
+          aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="Half evening, half daytime">
+          <span class="cmp-opt cmp-opt--night" data-go="100" title="Show the evening render">${moon}</span>
+          <span class="cmp-opt cmp-opt--day" data-go="0" title="Show the daytime render">${sun}</span>
+        </span>
+      </div>
+      ${mark}
+    </figure>`;
+  };
+
+  function initCompare(fig) {
+    const strip = fig.querySelector(".cmp-strip");
+    const handle = fig.querySelector(".cmp-handle");
+    let pos = 50; // shown position, % from the left
+    let target = 50; // where it is heading
+    let touched = false; // once the visitor moves it, scrolling no longer does
+    let raf = 0;
+    const paint = () => {
+      fig.style.setProperty("--pos", `${pos.toFixed(2)}%`);
+      handle.setAttribute("aria-valuenow", Math.round(pos));
+      handle.setAttribute("aria-valuetext", pos > 97 ? "Evening render" : pos < 3 ? "Daytime render" : `${Math.round(pos)}% evening`);
+      fig.classList.toggle("is-night", pos > 97);
+      fig.classList.toggle("is-day", pos < 3);
+      fig.classList.toggle("is-all-night", pos > 99.5);
+      fig.classList.toggle("is-all-day", pos < 0.5);
+    };
+    // Glide towards the target instead of jumping, for a smooth drag and smooth snaps
+    const glide = () => {
+      raf = 0;
+      pos += (target - pos) * (reduceMotion.matches ? 1 : 0.22);
+      if (Math.abs(target - pos) < 0.05) pos = target;
+      paint();
+      if (pos !== target) raf = requestAnimationFrame(glide);
+    };
+    const goTo = (p) => {
+      target = Math.min(100, Math.max(0, p));
+      raf || (raf = requestAnimationFrame(glide));
+    };
+    const fromX = (x) => {
+      const r = fig.getBoundingClientRect();
+      return ((x - r.left) / r.width) * 100;
+    };
+
+    // First time the render comes into view: a small nudge to the left that bounces back to the middle
+    let bounced = false;
+    const bounce = () => {
+      if (bounced || touched || reduceMotion.matches) return;
+      bounced = true;
+      const t0 = performance.now();
+      const step = (now) => {
+        if (touched) return;
+        const t = (now - t0) / 1000;
+        pos = 50 - 13 * Math.exp(-3.2 * t) * Math.sin((2 * Math.PI * t) / 0.85);
+        target = pos;
+        paint();
+        if (t < 1.9) requestAnimationFrame(step);
+        else { pos = target = 50; paint(); }
+      };
+      requestAnimationFrame(step);
+    };
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && bounce()), { root: view, threshold: 0.45 });
+    io.observe(fig);
+
+    // Drag the strip; a click on the moon or sun (without dragging) glides all the way across
+    let start = null;
+    strip.addEventListener("pointerdown", (e) => {
+      touched = true;
+      start = { x: e.clientX, go: e.target.closest("[data-go]")?.dataset.go, moved: false };
+      strip.setPointerCapture(e.pointerId);
+      fig.classList.add("is-dragging");
+      e.preventDefault();
+    });
+    strip.addEventListener("pointermove", (e) => {
+      if (!start) return;
+      if (Math.abs(e.clientX - start.x) > 4) start.moved = true;
+      if (start.moved) goTo(fromX(e.clientX));
+    });
+    const end = () => {
+      if (!start) return;
+      if (!start.moved && start.go !== undefined) goTo(Number(start.go));
+      start = null;
+      fig.classList.remove("is-dragging");
+    };
+    strip.addEventListener("pointerup", end);
+    strip.addEventListener("pointercancel", end);
+    handle.addEventListener("keydown", (e) => {
+      const keys = { ArrowLeft: target - 5, ArrowRight: target + 5, Home: 0, End: 100 };
+      if (!(e.key in keys)) return;
+      touched = true;
+      e.preventDefault();
+      goTo(keys[e.key]);
+    });
+    paint();
+    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+  }
+
   function folioBlock(b) {
+    if (b.compare) return compareFig(b);
     if (b.row) return `<div class="pg-row" style="grid-template-columns:${b.row}">${b.blocks.map(folioBlock).join("")}</div>`;
     if (b.img) return folioImg(b);
     let html = "";
@@ -237,6 +349,7 @@
     };
     view.addEventListener("scroll", onMove, { passive: true });
     measure();
+    const compares = [...view.querySelectorAll(".cmp")].map(initCompare);
 
     links.forEach((a) =>
       a.addEventListener("click", (e) => {
@@ -248,6 +361,7 @@
     );
 
     folioCleanup = () => {
+      compares.forEach((stop) => stop());
       ro.disconnect();
       view.removeEventListener("scroll", onScroll);
       view.removeEventListener("scroll", onMove);
