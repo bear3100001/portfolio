@@ -115,7 +115,12 @@
     const cls = `pg-fig${mods}`;
     const full = b.full ? `assets/folio/${b.full}` : b.vector ? `assets/folio/${b.img}.svg` : `assets/folio/${b.img}-l.jpg`;
     const zoom = b.full || b.vector ? ' data-zoom="vector"' : "";
-    const mark = b.mark ? `<span class="pg-mark" aria-hidden="true">${b.mark}</span>` : "";
+    const zones = b.zones
+      ? `<svg class="pg-zones" viewBox="0 0 ${b.zoneBox.join(" ")}" preserveAspectRatio="none" aria-hidden="true">${b.zones
+          .map(([x, y, w, h], i) => `<rect data-i="${i}" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`)
+          .join("")}</svg>`
+      : "";
+    const mark = (b.mark ? `<span class="pg-mark" aria-hidden="true">${b.mark}</span>` : "") + zones;
     const markAttr = b.mark ? ` data-mark="${b.mark}"` : "";
     if (b.vector)
       return `<figure class="${cls}"><img src="assets/folio/${b.img}.svg" loading="lazy" decoding="async" alt="${b.alt}" data-full="${full}"${zoom}></figure>`;
@@ -249,6 +254,30 @@
     return () => { io.disconnect(); view.removeEventListener("scroll", onPast); cancelAnimationFrame(raf); };
   }
 
+  /* Section key: hovering a room highlights its legend line, and hovering a line highlights the room */
+  function initZones(svg) {
+    let box = svg.parentElement;
+    while (box && box !== view && !box.querySelector(".pg-legend")) box = box.parentElement;
+    const items = [...(box?.querySelectorAll(".pg-legend li") || [])];
+    const rects = [...svg.querySelectorAll("rect")];
+    const fig = svg.closest("figure");
+    const light = (i) => {
+      rects.forEach((r, k) => r.classList.toggle("is-hot", k === i));
+      items.forEach((li, k) => li.classList.toggle("is-hot", k === i));
+      fig.classList.toggle("has-hot", i !== null);
+    };
+    rects.forEach((r, i) => {
+      r.addEventListener("pointerenter", () => light(i));
+      r.addEventListener("pointerleave", () => light(null));
+    });
+    items.forEach((li, i) => {
+      if (!rects[i]) return;
+      li.classList.add("is-linked");
+      li.addEventListener("pointerenter", () => light(i));
+      li.addEventListener("pointerleave", () => light(null));
+    });
+  }
+
   function folioBlock(b) {
     if (b.compare) return compareFig(b);
     if (b.row) return `<div class="pg-row" style="grid-template-columns:${b.row}">${b.blocks.map(folioBlock).join("")}</div>`;
@@ -363,6 +392,7 @@
     view.addEventListener("scroll", onMove, { passive: true });
     measure();
     const compares = [...view.querySelectorAll(".cmp")].map(initCompare);
+    view.querySelectorAll(".pg-zones").forEach(initZones);
 
     links.forEach((a) =>
       a.addEventListener("click", (e) => {
@@ -400,7 +430,7 @@
   });
   lightbox.addEventListener("close", () => lightbox.classList.remove("is-zoomed"));
   view.addEventListener("click", (e) => {
-    const img = e.target.closest("img[data-full]");
+    const img = e.target.closest("img[data-full]") || (e.target.closest(".pg-zones") && e.target.closest("figure").querySelector("img[data-full]"));
     if (!img) return;
     lbImg.src = img.dataset.full;
     lbImg.alt = img.alt;

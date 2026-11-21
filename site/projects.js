@@ -132,7 +132,24 @@ window.PROJECTS = [
                 cols: "1fr minmax(220px, 17rem)",
                 align: "center",
                 cells: [
-                  [{ img: "mv-section", alt: "Maison Vestige key section" }],
+                  [{ img: "mv-section", alt: "Maison Vestige key section", zoneBox: [2000, 1384], zones: [
+                    // Room outlines for the hover key: [x, y, width, height] on a 2000 x 1384 grid, in legend order
+                    [1295, 960, 130, 172],
+                    [1140, 948, 155, 184],
+                    [985, 955, 120, 177],
+                    [800, 800, 172, 332],
+                    [560, 945, 235, 187],
+                    [1330, 825, 100, 120],
+                    [1105, 828, 225, 117],
+                    [980, 828, 125, 117],
+                    [540, 830, 255, 112],
+                    [1331, 668, 115, 155],
+                    [1105, 630, 180, 196],
+                    [975, 630, 125, 196],
+                    [1300, 400, 145, 190],
+                    [1170, 430, 130, 180],
+                    [1010, 440, 135, 150],
+                  ] }],
                   [{ caption: "Key Section" }, { legend: [
                     "Building entrance", "Lift", "Entrance to courtyard", "Still life exhibition (courtyard)", "Garden",
                     "Secondary drawing room", "Drawing room and lifts", "Entrance to first floor", "Garden", "Resident study",

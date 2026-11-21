@@ -1009,3 +1009,19 @@ html[data-dir="prev"]::view-transition-old(root) { animation-name: leave-x; }
 .cmp.is-all-night .cmp-night { -webkit-mask-image: none; mask-image: none; }
 .cmp.is-all-day .cmp-line, .cmp.is-all-night .cmp-line { opacity: 0; }
 .cmp-line { transition: opacity 0.3s ease; }
+
+/* Section key hover (projects.js: `zones:` on an image, next to a `legend:`) */
+.pg-fig:has(.pg-zones) { position: relative; }
+.pg-zones { position: absolute; inset: 0; width: 100%; height: 100%; cursor: zoom-in; }
+.pg-zones rect {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  transition: fill 0.25s ease, stroke 0.25s ease;
+}
+.pg-zones rect.is-hot { fill: rgb(214 160 60 / 0.22); stroke: rgb(170 120 30 / 0.75); }
+.pg-fig.has-hot img { filter: contrast(0.92) brightness(1.02); transition: filter 0.25s ease; }
+.pg-legend li.is-linked { cursor: default; transition: color 0.2s ease; }
+.pg-legend li.is-hot { color: var(--ink); }
+.pg-legend li.is-hot::before { color: rgb(170 120 30); }
