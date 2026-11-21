@@ -122,12 +122,6 @@ window.PROJECTS = [
           },
           {
             rows: [
-              { cells: [[{ img: "mv-street", alt: "Maison Vestige at night, street view", hero: true }]] },
-              { cells: [[{ body: ["The design aims to create a space that honours the knowledge, labour, and lived experiences of these communities. Drawing directly from their methods of building, inhabiting, and navigating the city. It is shaped by an understanding that their presence is not peripheral but foundational, and that the city itself carries the imprint of their hands. Through architecture, the project seeks to acknowledge this presence and to give form to a history that has often gone unrecorded, proposing a site where visibility, memory, and participation converge in the built environment."], wide: true }]] },
-            ],
-          },
-          {
-            rows: [
               {
                 cols: "1fr minmax(220px, 17rem)",
                 align: "center",
@@ -159,6 +153,12 @@ window.PROJECTS = [
               },
             ],
             date: "Jan 2025 – Jun 2025",
+          },
+          {
+            rows: [
+              { cells: [[{ img: "mv-street", alt: "Maison Vestige at night, street view", hero: true }]] },
+              { cells: [[{ body: ["The design aims to create a space that honours the knowledge, labour, and lived experiences of these communities. Drawing directly from their methods of building, inhabiting, and navigating the city. It is shaped by an understanding that their presence is not peripheral but foundational, and that the city itself carries the imprint of their hands. Through architecture, the project seeks to acknowledge this presence and to give form to a history that has often gone unrecorded, proposing a site where visibility, memory, and participation converge in the built environment."], wide: true }]] },
+            ],
           },
           {
             rows: [
