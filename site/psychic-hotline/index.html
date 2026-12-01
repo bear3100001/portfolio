@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Psychic Hotline</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cg-yellow:#ffe94a; --cg-white:#f4f1e6; --cg-blue:#1b2bb8; --cg-blue-dk:#0b1470;
+  --cg-red:#e0262b; --cg-cyan:#5ee7ff; --ink:#050308;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--cg-white);font-family:'VT323',monospace;overflow:hidden}
+#stage{position:absolute;inset:0;margin:auto;aspect-ratio:16/9;max-width:100vw;max-height:100vh;overflow:hidden;background:#000}
+#bg,#vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#vid{opacity:0;transition:opacity .4s}
+#vid.on{opacity:1}
+
+/* --- analogue overlay: grain + scanlines + roll --- */
+#grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;opacity:.55;z-index:50}
+#scan{position:absolute;inset:0;pointer-events:none;z-index:51;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);}
+#roll{position:absolute;left:0;right:0;height:9%;pointer-events:none;z-index:52;
+  background:linear-gradient(to bottom,transparent,rgba(255,255,255,.07),transparent);animation:roll 7s linear infinite}
+@keyframes roll{from{top:-10%}to{top:110%}}
+.jitter{animation:jit .18s steps(2) infinite}
+@keyframes jit{50%{transform:translate(1px,0)}}
+
+/* --- public-access character generator text --- */
+.cg{font-family:'VT323',monospace;text-transform:uppercase;letter-spacing:.04em;color:var(--cg-white);
+  text-shadow:3px 3px 0 #000,-1px 0 0 rgba(255,0,60,.6),1px 0 0 rgba(0,200,255,.6)}
+.bug{position:absolute;top:3.2%;right:3.4%;z-index:20;font-size:clamp(14px,2.1vw,30px);text-align:right;line-height:.95}
+.bug b{color:var(--cg-yellow)}
+.live{position:absolute;top:3.2%;left:3.4%;z-index:20;font-size:clamp(14px,2vw,28px);display:flex;gap:.4em;align-items:center}
+.live i{width:.6em;height:.6em;border-radius:50%;background:var(--cg-red);box-shadow:0 0 8px var(--cg-red);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+.lower{position:absolute;left:5%;right:5%;bottom:6%;z-index:30;font-size:clamp(16px,2.6vw,38px);
+  background:linear-gradient(var(--cg-blue),var(--cg-blue-dk));border-top:3px solid var(--cg-yellow);
+  padding:.35em .7em .4em;box-shadow:0 0 0 3px #000;display:none}
+.lower.show{display:block;animation:wipe .35s steps(6)}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.lower .tag{color:var(--cg-yellow)}
+.lower input{all:unset;width:100%;color:var(--cg-white);font:inherit;text-transform:uppercase;caret-color:var(--cg-yellow)}
+.lower small{display:block;font-size:.6em;color:var(--cg-cyan)}
+
+.menu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;display:none;
+  background:var(--cg-blue);box-shadow:0 0 0 3px #000,0 0 0 6px var(--cg-yellow);padding:.6em 1.2em;font-size:clamp(18px,3vw,44px)}
+.menu.show{display:block}
+.menu h2{margin:0 0 .3em;font-weight:normal;color:var(--cg-yellow);font-size:1em}
+.menu button{all:unset;display:block;cursor:pointer;padding:.05em .3em}
+.menu button:hover,.menu button:focus-visible{background:var(--cg-yellow);color:#000;text-shadow:none}
+
+/* --- cards --- */
+#spread{position:absolute;left:0;right:0;bottom:18%;height:30%;z-index:25;display:flex;justify-content:center;align-items:flex-end;gap:1.2%;perspective:900px}
+.card{width:8.5%;aspect-ratio:7/12;position:relative;cursor:pointer;transform-style:preserve-3d;
+  transition:transform .6s cubic-bezier(.3,1.4,.5,1),opacity .4s;transform:translateY(-120%) rotateZ(-8deg);opacity:0}
+.card.dealt{transform:none;opacity:1}
+.card:hover{transform:translateY(-8%)}
+.card .face,.card .back{position:absolute;inset:0;backface-visibility:hidden;border-radius:4px;box-shadow:0 4px 0 #000}
+.card .back{background:
+  radial-gradient(circle at 50% 50%,var(--cg-yellow) 0 9%,transparent 10%),
+  repeating-conic-gradient(from 0deg,#3a1c8c 0 15deg,#24106a 15deg 30deg);
+  border:3px solid var(--cg-white);}
+.card .face{transform:rotateY(180deg);background:#f3e9cf center/cover no-repeat;border:2px solid var(--cg-white)}
+.card.flipped{transform:rotateY(180deg) translateY(-10%)}
+.card.reversed .face{transform:rotateY(180deg) rotateZ(180deg)}
+.card.used{opacity:.25;pointer-events:none}
+
+/* --- in-world floating cards --- */
+#dock{position:absolute;right:2.5%;top:18%;bottom:18%;width:7%;z-index:26;display:none;flex-direction:column;gap:3%;justify-content:center}
+#dock.show{display:flex}
+#dock .card{width:100%;animation:float 3s ease-in-out infinite}
+#dock .card:nth-child(2n){animation-delay:-1.5s}
+@keyframes float{50%{translate:0 -6%}}
+
+/* --- full-bleed tarot card --- */
+#fullbleed{position:absolute;inset:0;z-index:15;display:none;background:#000 center/cover no-repeat}
+#fullbleed.show{display:block;animation:cutin .25s steps(3),drift 20s ease-out forwards}
+#fullbleed.reversed{rotate:180deg}
+@keyframes cutin{0%{filter:brightness(3) contrast(.4)}100%{filter:none}}
+@keyframes drift{from{transform:scale(1.02)}to{transform:scale(1.12)}}
+
+/* --- Bowie Star card laid over the overhead frame ---
+   Box = card position in the clip's last frame (% of stage).
+   Background = crop of the card from star-bowie-src.png (1376x768, card at x551 y163 w278 h478). */
+#starpatch{position:absolute;z-index:12;left:var(--sx,44.2%);top:var(--sy,31.5%);width:var(--sw,11.8%);height:var(--sh,35.9%);
+  background:url('assets/star-bowie-src.png') no-repeat;background-size:494.96% 160.67%;background-position:50.18% 56.2%;
+  border-radius:3px;filter:blur(.6px) saturate(.9) contrast(.95) brightness(.92);opacity:0;transition:opacity .5s;pointer-events:none}
+#starpatch.show{opacity:1}
+
+/* --- live world HUD --- */
+#meter{position:absolute;left:3.4%;top:9%;z-index:21;font-size:clamp(11px,1.5vw,20px);display:none;line-height:1.05}
+#meter.show{display:block}
+#meter b{color:var(--cg-yellow);font-weight:normal}
+#meter small{color:var(--cg-cyan);font-size:.85em}
+#meter .mode{padding:0 .3em;margin-right:.3em}
+#meter .mode.live{background:var(--cg-red);color:#fff;text-shadow:none}
+#meter .mode.backup{background:#666;color:#fff;text-shadow:none}
+#tracking{position:absolute;inset:0;z-index:35;display:none;align-items:center;justify-content:center;
+  font-size:clamp(22px,4vw,56px);color:var(--cg-white);
+  background:linear-gradient(to bottom,transparent 0 40%,rgba(255,255,255,.18) 44%,rgba(0,0,0,.35) 46%,transparent 50% 100%);
+  background-size:100% 260%;animation:trackroll .9s linear infinite}
+#tracking.show{display:flex}
+@keyframes trackroll{from{background-position:0 0}to{background-position:0 100%}}
+#steer{position:absolute;left:5%;right:5%;bottom:5%;z-index:30;display:none;
+  background:linear-gradient(var(--cg-blue),var(--cg-blue-dk));border-top:3px solid var(--cg-yellow);box-shadow:0 0 0 3px #000;
+  padding:.3em .6em .4em;font-size:clamp(13px,1.9vw,26px)}
+#steer.show{display:block}
+#steer .row{display:flex;gap:.6em;align-items:baseline}
+#steer .tag{color:var(--cg-yellow);white-space:nowrap}
+#steer input{all:unset;flex:1;color:var(--cg-white);font:inherit;text-transform:uppercase;caret-color:var(--cg-yellow)}
+#steer .chips{display:flex;flex-wrap:wrap;gap:.35em;margin-top:.25em}
+#steer .chips button{all:unset;cursor:pointer;font-size:.8em;padding:0 .4em;background:#000;color:var(--cg-cyan);box-shadow:0 0 0 1px var(--cg-cyan)}
+#steer .chips button:hover,#steer .chips button:focus-visible{background:var(--cg-yellow);color:#000}
+#nexttag{position:absolute;right:3.4%;bottom:calc(5% + 4.6em);z-index:31;font-size:clamp(11px,1.5vw,20px);color:var(--cg-yellow)}
+
+
+/* --- world layers, hotspot, back button, question title --- */
+#stage video.layer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:11;opacity:0}
+/* card in the overhead frame: 112x192 at (632,284) of 1376x768 */
+#hotspot{position:absolute;left:45.9%;top:37%;width:8.15%;height:25%;z-index:24;display:none;cursor:pointer;border-radius:4px;
+  box-shadow:0 0 0 2px var(--cg-yellow),0 0 22px 6px rgba(255,233,74,.55);animation:pulse 1.4s ease-in-out infinite}
+#hotspot.show{display:block}
+@keyframes pulse{50%{box-shadow:0 0 0 2px var(--cg-yellow),0 0 34px 12px rgba(255,233,74,.85)}}
+#back{all:unset;position:absolute;right:3.4%;top:12%;z-index:32;display:none;cursor:pointer;font-size:clamp(11px,1.5vw,20px);
+  background:var(--cg-blue);padding:.1em .5em;box-shadow:0 0 0 2px #000,0 0 0 4px var(--cg-yellow)}
+#back.show{display:block}
+#back:hover,#back:focus-visible{background:var(--cg-yellow);color:#000;text-shadow:none}
+#qtitle{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:33;display:none;text-align:center;
+  font-size:clamp(16px,3.4vw,52px);color:var(--cg-yellow);background:rgba(11,20,112,.82);padding:.2em .7em;box-shadow:0 0 0 3px #000,0 0 0 6px var(--cg-white);
+  white-space:nowrap;width:max-content;max-width:92%}
+#qtitle small{display:block;font-size:.4em;color:var(--cg-cyan);letter-spacing:.15em}
+#qtitle.show{display:block;animation:wipe .4s steps(6)}
+.card.used{opacity:.3;cursor:default;filter:grayscale(.6)}
+
+/* --- please stand by --- */
+#standby{position:absolute;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;
+  background:linear-gradient(to right,#c0c0c0 0 14.28%,#c0c000 0 28.56%,#00c0c0 0 42.84%,#00c000 0 57.12%,#c000c0 0 71.4%,#c00000 0 85.68%,#0000c0 0)}
+#standby.show{display:flex}
+#standby .box{background:#000;padding:.4em 1em;font-size:clamp(20px,4vw,60px);box-shadow:0 0 0 4px var(--cg-white)}
+#standby .box small{display:block;font-size:.45em;color:var(--cg-yellow);text-align:center}
+#hint{position:fixed;left:8px;bottom:6px;font:12px monospace;color:#6c6390;z-index:60}
+</style></head>
+<body>
+<div id="stage" class="jitter">
+  <img id="bg" src="assets/start.png" alt="Madame Stella at her table on an old TV">
+  <video id="vid" playsinline muted></video>
+
+  <div class="live cg"><i></i>LIVE</div>
+  <div class="bug cg">CH <b>23</b><br>PUBLIC ACCESS</div>
+
+  <div id="fullbleed"></div>
+  <div id="hotspot" title="Step inside the card"></div>
+  <button id="back" class="cg">◀ BACK TO THE TABLE</button>
+  <div id="qtitle" class="cg"></div>
+  <audio id="sfx" preload="auto"></audio>
+  <div id="meter" class="cg"></div>
+  <div id="tracking" class="cg">TRACKING…</div>
+  <div id="steer" class="cg"></div>
+  <div id="nexttag" class="cg"></div>
+  <div id="starpatch"></div>
+  <div id="spread"></div>
+  
+
+  <div id="lower" class="lower cg"></div>
+
+  
+
+  <div id="standby"><div class="box cg">PLEASE STAND BY<small id="sbtext">TUNING INTO THE OTHER SIDE…</small></div></div>
+
+  <canvas id="grain"></canvas><div id="scan"></div><div id="roll"></div>
+</div>
+<div id="hint">enter = call in · click a card · click the card on the table to step inside</div>
+
+<script src="flow.js"></script>
+</body></html>

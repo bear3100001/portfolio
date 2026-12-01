@@ -261,8 +261,23 @@ window.PROJECTS = [
   },
   {
     id: "project-04",
-    draft: true,
-    title: "Work in progress",
-    summary: "A design, technology or architecture project, being documented now.",
+    title: "Psychic Hotline",
+    meta: "Interactive game · MachGen · Hackathon",
+    summary:
+      "A late-night public-access TV show where you call Madame Stella, ask a question and choose a tarot card. Each card opens its own world, with a story, soundtrack and scenes you steer as it plays.",
+    problem:
+      "Real-time AI video is usually shown as a single prompt and a single clip. The hackathon asked for video that generates faster than it plays, which a person can change while it is happening.",
+    created:
+      "A browser game in which every scene starts from the last frame of the clip on screen, so the story stays continuous while the caller steers where it goes next.",
+    steps: [
+      ["Call in", "Type a question to Madame Stella. It becomes the question each world asks."],
+      ["Choose", "Pick from a five-card spread; the camera sweeps round the table to the card."],
+      ["Step inside", "Each card is its own world, with its own story, art style and score."],
+      ["Steer", "Choose where the story goes next while it plays, then return to the table."],
+    ],
+    note: "This web version plays the pre-made MachGen clips. The live version generates each scene during the show.",
+    tools: ["MachGen", "MiniMax video", "Nano Banana", "ElevenLabs", "JavaScript", "Python"],
+    link: "psychic-hotline/",
+    linkLabel: "Play the game",
   },
 ];
